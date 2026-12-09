@@ -1,0 +1,98 @@
+# Optimize My PC — Universal AI-Adaptive Windows Optimizer
+
+A lightweight, **model-agnostic AI agent playbook** that turns **Claude Code**, **OpenAI Codex**, **Google Antigravity**, **Gemini CLI**, **Cursor**, or web AI chats (**ChatGPT / Claude / Gemini**) into a safe, beginner-friendly **whole-PC optimization coach** for Windows 10 & 11.
+
+Inspired by the transparency and safety ethos of **Chris Titus Tech (WinUtil)** — upgraded with **AI-driven deep hardware & OS auditing** so every recommendation and PowerShell fix is tailored to **your exact PC**, never a blind tweak pack.
+
+---
+
+## Why This Repo?
+
+- **Zero blind presets**: Audits your real CPU, GPU, RAM, storage, displays, drivers, running processes, and Event Logs (**100% read-only**) before proposing anything.
+- **Beginner-friendly**: Asks **one short question at a time** and explains technical terms (*stuttering*, *latency*, *XMP/EXPO*, *P-state*, *BIOS*, *UAC*) in plain language.
+- **Multilingual by default**: The repo specs are in English, **but you can talk to the AI in any language** (English, Français, Deutsch, 中文, Español, 日本語, etc.) — every question, explanation, and generated PowerShell menu automatically mirrors your language.
+- **Safe & reversible**: Generates a custom, **UAC self-elevating Admin PowerShell 5.1 script** (`Optimize-MyPC.ps1`) with **Dry-Run**, **Step-by-Step confirmation**, **Windows System Restore Point**, **timestamped JSON/file backups**, and **1-click Rollback**.
+- **Minimalist repo**: Just 3 text files — no binaries, no closed-source executables, no mystery installers.
+
+---
+
+## Repository Structure
+
+| File | Purpose |
+| :--- | :--- |
+| `README.md` | Setup and usage manual (this file). |
+| `AGENTS.md` | Universal AI agent specification (auto-loaded by Codex, Antigravity, Cursor, Gemini CLI, etc.). |
+| `CLAUDE.md` | Entry point that redirects **Claude Code** directly to `AGENTS.md`. |
+
+---
+
+## Quick Start
+
+### Option A — Local AI Agent *(Recommended: Claude Code, OpenAI Codex, Google Antigravity, Cursor, Gemini CLI)*
+
+1. **Clone or download** this repository into a local folder:
+   ```bash
+   git clone https://github.com/inerthel-agi/ai-pc-optimizer.git
+   cd ai-pc-optimizer
+   ```
+2. **Open the folder** in your preferred AI agent. It will automatically read `AGENTS.md` (or `CLAUDE.md` -> `AGENTS.md`).
+3. **Start chatting in your language** — for example:
+   - English: *"Help me optimize my PC."*
+   - Français: *"Aide-moi à optimiser mon PC."*
+   - Deutsch: *"Hilf mir, meinen PC zu optimieren."*
+   - 中文: *"帮我优化我的电脑。"*
+4. **Follow the guided flow**:
+   - Answer **one quick question at a time** (symptoms, usage, timeline).
+   - Approve the **100% read-only PowerShell audit**.
+   - Review the plain-language diagnosis (**Already Healthy** vs. **Real Bottlenecks**).
+   - Choose which fixes you want in your tailored `Optimize-MyPC.ps1`.
+5. **Run your generated script as Administrator (UAC)**:
+   - Right-click `Optimize-MyPC.ps1` -> **Run with PowerShell** (accept the Windows UAC prompt), **or** run:
+     ```powershell
+     powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Optimize-MyPC.ps1"
+     ```
+   - Recommended order inside the menu: **`[1] Dry-Run / Preview`** -> **`[2] Apply all`** or **`[3] Step-by-step`** -> reboot & test!
+
+---
+
+### Option B — Web AI Chat *(ChatGPT, Claude.ai, Gemini)*
+
+1. Start a new chat and **upload `AGENTS.md`** (or paste its contents).
+2. Send a short message in your language describing what you want to improve.
+3. Copy-paste the **read-only PowerShell command** the AI gives you into Windows Terminal / PowerShell and paste the output back into the chat.
+4. Once you approve the recommended fixes, save the generated script as `Optimize-MyPC.ps1` (UTF-8 with BOM) and run it with **Run with PowerShell** (accept UAC).
+
+---
+
+## How the 5-Phase Workflow Works
+
+```text
+Phase 1: Profile (1 question/turn)
+   -> Phase 2: 100% Read-Only Whole-PC Audit
+      -> Phase 3: Plain-Language Diagnosis & Fix Selection
+         -> Phase 4: Custom UAC Admin PowerShell Script (Dry-Run / Apply / Step-by-Step / Rollback)
+            -> Phase 5: 10-Min Verification Test (Stop once solved; escalate only if needed)
+```
+
+---
+
+## Whole-PC Coverage (AI-Selected Only)
+
+The agent adapts strictly to your detected hardware (**AMD Ryzen / X3D**, **Intel Hybrid**, **Desktop vs. Laptop**, **NVIDIA / AMD / Intel Arc**, **Windows 10 / 11 / LTSC**) and picks only what your audit justifies:
+
+- **Core Safe Modules (`A1`–`A8`)**: Deep audit & stealthy process check · Power/CPU/RAM/thermals · GPU/display/overlays/ICC color · SSD/NTFS/TRIM & search indexing hygiene · Ethernet/Wi-Fi & DNS · Startup/tasks/safe telemetry/browsers · Safe driver & `winget` update checks · OS integrity (`DISM`/`sfc` read-only) & manual hardware/BIOS guide.
+- **Optional Profile-Driven Modules (`B1`–`B6`)**: Peripherals/mouse/controller & hardware RGB offload · Audio/DAC/microphone & DPC latency · Streaming/OBS Studio · Per-game configs (with mandatory `.bak` backups) · Advanced opt-in latency/security (MSI Mode, MMCSS, VBS/HVCI, MPO) · Service recovery (fixing broken Firewall/`iphlpsvc`, Passkey, Xbox Gaming Services).
+
+---
+
+## Safety Guarantees & Rollback
+
+- **100% read-only discovery**: Nothing is modified until you explicitly approve.
+- **Mandatory safety net**: Every generated script creates a **Windows System Restore Point**, exports pre-change state into a timestamped `backups\optimize-mypc-YYYYMMDD-HHMMSS\` folder (`state.json` + `transcript.log`), and includes a built-in **`[4] Rollback / Undo`** mode.
+- **Hard guardrails**: No mystery tweak packs, no placebo `bcdedit`/HPET/Pagefile-disabling hacks, no disabling Windows Defender/Firewall/anti-cheats (*Vanguard*, *BattlEye*, *EAC*), and no blind overclocking or BIOS flashing.
+
+---
+
+## Disclaimer
+
+This project provides transparent, reversible system guidance and scripts for educational and optimization purposes. Always review the `[1] Dry-Run` preview before applying changes and keep your System Restore Point enabled.
