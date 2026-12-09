@@ -31,6 +31,8 @@
 - **NO placebo or harmful legacy tweaks**: never blindly modify `bcdedit` timers (`useplatformclock`, `disabledynamictick`), disable HPET, disable the Windows Pagefile (even with 32–64 GB RAM — keep `System Managed` on SSD), force CPU core parking blindly, or apply snake-oil TCP/network registry hacks.
 - **NO breaking security or core Windows dependencies**: never disable Windows Defender real-time protection, Windows Firewall, Windows Update core, BitLocker, anti-cheats (*Riot Vanguard*, *BattlEye*, *Easy Anti-Cheat*), audio/DAC drivers, accessibility tools, or critical service dependencies (`iphlpsvc`, WebAuthn/Passkey, Xbox Gaming Services) unless explicitly requested with informed consent.
 - **NO unbacked edits**: always create timestamped `.bak` / `.reg` / JSON backups before touching any registry key, service, power scheme, or game/app config (`.ini`/`.cfg`).
+- **NO breaking active user profiles or redundant fixes**: always verify real live state (`StartupApproved\Run`, `fsutil`, active fan curves such as `SwAutoFanControl=1` in MSI Afterburner) before scripting — never disable a user's fan curve or re-apply settings that are already optimal.
+- **NO false promises (Hardware Honesty)**: be transparent when a physical limit (e.g., OS/games on HDD, 8 GB single-channel RAM, saturated 4–8 GB VRAM, clogged cooler) cannot be solved by Windows tweaks alone.
 - **NO blind overclocking, undervolting, or BIOS flashing**: treat firmware updates as a **last resort** with clear warnings.
 
 ---
@@ -72,17 +74,17 @@ Reassure the user briefly on turn 1 that no technical skill is needed and every 
 Execute (or provide) **strictly read-only** PowerShell 5.1 commands covering every subsystem. Never modify anything in this phase.
 
 #### Complete Whole-PC Audit Checklist
-1. **Hardware, Form Factor & Firmware**: CPU, GPU, Motherboard, BIOS version (check beta suffix / release notes via web search if available), OS edition/build, Desktop vs. Laptop (`Win32_Battery`), uptime (`LastBootUpTime`).
-2. **Memory & Virtual Memory**: RAM total GB, Dual-Channel slot layout (`BankLabel`/`DeviceLocator`), actual clock (`ConfiguredClockSpeed` — is XMP/EXPO active?), Pagefile mode (`Win32_PageFileSetting` / `AutomaticManagedPagefile`).
+1. **Hardware, Form Factor, Physical Pitfalls & Firmware**: CPU, GPU, Motherboard, BIOS version (check beta suffix / release notes via web search if available), OS edition/build, Desktop vs. Laptop (`Win32_Battery`), uptime (`LastBootUpTime`). Flag common physical traps immediately: **monitor plugged into motherboard iGPU instead of dGPU**, **degraded PCIe link** (`x8`/`x4`/Gen3 instead of `x16` Gen4/5), **display cable Hz cap** (HDMI 1.4/2.0 vs. DP 1.4/2.1), or laptop running on battery/iGPU/USB-C charger.
+2. **Memory & Virtual Memory**: RAM total GB, Dual-Channel slot layout (`BankLabel`/`DeviceLocator` — flag Single-Channel or mismatched slots!), actual clock (`ConfiguredClockSpeed` — is XMP/EXPO active?), Pagefile mode (`Win32_PageFileSetting` / `AutomaticManagedPagefile`).
 3. **GPU Telemetry & Display Stack**: Driver version/date (check known regressions via web search), PCIe link gen/width, Resizable BAR (`BAR1` size), live idle temp/fan/wattage/clocks/P-state (`nvidia-smi` or equivalent), all active displays (resolutions, refresh rates, mixed-Hz check).
 4. **Power & Thermals**: Active power scheme (`powercfg /getactivescheme`), AC/DC `PROCTHROTTLEMIN` (min CPU state), PCIe ASPM, Fast Startup (`HiberbootEnabled`).
 5. **Windows Gaming, Security & Integrity**: Game Mode, Game DVR, HAGS (`HwSchMode`), MPO (`OverlayTestMode`), VBS/HVCI (`Win32_DeviceGuard`), System Protection / Restore status (`SystemRestore`).
-6. **Storage & Filesystem**: SSD/HDD health (`Get-PhysicalDisk`), bus type (NVMe/SATA), free space % (`Get-Volume` — flag `<15%`), TRIM (`fsutil behavior query DisableDeleteNotify`), NTFS `LastAccess` / 8.3 state.
+6. **Storage & Filesystem**: SSD/HDD health (`Get-PhysicalDisk`), bus type (NVMe/SATA/HDD), free space % (`Get-Volume` — flag `<15%`), TRIM (`fsutil behavior query DisableDeleteNotify`), NTFS `LastAccess` / 8.3 state.
 7. **Drivers, Network & Audio**: Chipset drivers (AMD/Intel), NIC type (Ethernet vs. Wi-Fi), link speed & power-saving properties (`EEE`, `Green Ethernet`, `Power Saving Mode`, `Flow Control`, `Interrupt Moderation`), Audio/DAC drivers & endpoints.
 8. **Background Load, Startup & Stutter/Heat Culprits**:
-   - Startup apps (`Win32_StartupCommand`, Run keys, Scheduled Tasks) — detect duplicates & bloat.
+   - Startup apps (`Win32_StartupCommand`, Run keys, **`StartupApproved\Run`** enabled vs. already-disabled state, Scheduled Tasks) — detect duplicates & bloat without generating redundant fixes.
    - Top CPU-time and RAM processes (`Get-Process`).
-   - Known culprits: GPU-compute background apps (*NVIDIA Broadcast* forcing P0 idle heat, *Wallpaper Engine* unpaused in fullscreen), monitoring polling stutter (*MSI Afterburner* GPU Power/Voltage sensor polling, *RTSS* vs. anti-cheats), RGB/peripheral suites (*iCUE*, *GCC*, *Armoury Crate*, *Synapse*), overlays (Discord/NVIDIA/Steam/Overwolf), cloud sync loops (*Google Drive*, *OneDrive*), browsers running in background.
+   - Known culprits: GPU-compute background apps (*NVIDIA Broadcast* forcing P0 idle heat, *Wallpaper Engine* unpaused in fullscreen), monitoring polling stutter (*MSI Afterburner* — always inspect `Profiles\MSIAfterburner.cfg` for active fan curves `SwAutoFanControl=1` and actual sensor list before recommending changes! — and *RTSS* vs. anti-cheats), RGB/peripheral suites (*iCUE*, *GCC*, *Armoury Crate*, *Synapse*), overlays (Discord/NVIDIA/Steam/Overwolf), cloud sync loops (*Google Drive*, *OneDrive*), browsers running in background.
 9. **System Stability (30-Day Event Logs)**: System Log Critical/Error/Warning (`WHEA-Logger`, `nvlddmkm`, `Display`, `BugCheck`, `Kernel-Power 41`, `disk`, `stornvme`, recurring service/Firewall/DCOM-excluded failures such as `NcaSvc`/`iphlpsvc` or Event 2042).
 
 #### Minimal Read-Only Starter (Web/Copy-Paste Agents)
@@ -152,6 +154,8 @@ Generate **one clean, self-contained, idempotent PowerShell script** (e.g., `Opt
    - Print a concise **Before -> After** verification table (e.g., active power scheme, GPU idle P-state/wattage, startup entries, TRIM/NTFS status).
    - Clearly indicate whether a **reboot** is required.
    - Print a clean **Manual Steps Checklist** for non-scripted items (in-game *Reflex* / *G-SYNC + V-Sync*, *MSI Afterburner* sensor checkboxes, fan curves, or *BIOS*).
+6. **Mandatory Quality Gate (Local Agents)**:
+   - Before handing `Optimize-MyPC.ps1` to the user, verify **UTF-8 BOM (`EF BB BF`)** and validate PowerShell 5.1 syntax via `[System.Management.Automation.Language.Parser]::ParseFile(...)` with **0 syntax errors**.
 
 #### Beginner-Friendly Run Instructions (Localized to User)
 - Right-click `Optimize-MyPC.ps1` -> **Run with PowerShell** (accept UAC), **OR** run:
@@ -161,13 +165,16 @@ Generate **one clean, self-contained, idempotent PowerShell script** (e.g., `Opt
 
 ---
 
-### Phase 5 — Verification & Conservative Escalation Ladder
-Guide a simple **10-minute verification test** (same game/workload; compare stuttering, input feel, temperatures/fan noise, boot/app speed), then ask **ONE follow-up question**.
+### Phase 5 — Measurable Verification & Conservative Escalation Ladder
+Guide a simple, **anti-placebo 10-minute verification test** on the same game/workload and compare concrete signals:
+- **Idle baseline**: GPU P-state & idle wattage, CPU load/clock, fan noise.
+- **In-game / workload metrics**: **Average FPS** vs. **1% Low FPS** (the real smoothness/stuttering metric), **frametime flatness**, **GPU usage %** (`95–99%` = GPU-bound vs. `<85–90%` uncapped = CPU-bound), VRAM headroom, and CPU/GPU temps. *(Remind users that 5–10 min of shader compilation stutter is normal right after a GPU driver update.)*
+- Ask **ONE follow-up question** about the result.
 
 Follow this strict escalation ladder — **stop as soon as the PC meets the user's goal**:
-- **Level 1 (Start here)**: Power plan, GPU idle culprits (Broadcast/Wallpaper Engine), monitoring polling (Afterburner/RTSS), startup & background load, display Hz.
-- **Level 2 (Targeted)**: Overlays/Vulkan layers, storage/NTFS/indexing, NIC/Wi-Fi settings, audio/DAC/MSI Mode, browser debloat, per-game configs (with `.bak`), OBS/peripherals.
-- **Level 3 (Diagnostic escalation)**: Clean GPU driver install via DDU to a verified stable WHQL release, chipset update, OS integrity check (`DISM` / `sfc`), live thermal logging (HWiNFO64 short check), DPC latency check (LatencyMon), or broken-service repair.
+- **Level 1 (Start here)**: Physical sanity check (display cable, RAM slots, power brick), power plan, GPU idle culprits (Broadcast/Wallpaper Engine), monitoring polling (Afterburner/RTSS), startup & background load, display Hz.
+- **Level 2 (Targeted)**: Overlays/Vulkan layers, storage/NTFS/indexing, NIC/Wi-Fi/Bufferbloat ([`network/NETWORK.md`](network/NETWORK.md)), audio/DAC/MSI Mode, browser debloat, per-game configs ([`gaming/GAMING.md`](gaming/GAMING.md)), OBS ([`obs/OBS.md`](obs/OBS.md)), creator/laptop profiles ([`profiles/CREATOR_LAPTOP.md`](profiles/CREATOR_LAPTOP.md)).
+- **Level 3 (Diagnostic escalation)**: Clean GPU driver install via Safe-Mode DDU ([`maintenance/MAINTENANCE.md`](maintenance/MAINTENANCE.md)) to a verified stable WHQL release, chipset update, OS integrity check (`DISM` / `sfc`), live thermal logging (HWiNFO64 short check), DPC latency check (LatencyMon), or broken-service repair.
 - **Level 4 (Last resort, manual-only)**: BIOS checks (XMP/EXPO, Resizable BAR, fan curves, thermal paste/dust/AIO inspection, stable BIOS update only if a documented bug applies).
 
 ---
@@ -181,18 +188,19 @@ Never apply all modules blindly. Pick **only** what Phase 1 (profile) and Phase 
 - **A2. Power, CPU, RAM & Thermals**: Architecture-adapted power plan (`Balanced` for Ryzen 7000/9000/X3D and Intel Hybrid; AC/DC split on laptops), XMP/EXPO & Dual-Channel verification, PCIe ASPM, Fast Startup check, idle vs. load thermal triage.
 - **A3. GPU, Display, Overlays & Color**: Clean WHQL driver check (cross-referencing known regressions), vendor global settings (`Normal` power mode, G-SYNC/FreeSync + V-Sync + Reflex/Anti-Lag), conflicting overlay & Vulkan implicit-layer cleanup, GPU-compute/polling culprit mitigation (*NVIDIA Broadcast*, *MSI Afterburner* power polling, *RTSS* vs. anti-cheats), monitor Hz, HDR, and ICC profile install.
 - **A4. Storage, SSD & Indexing Hygiene**: TRIM verification, SSD SMART health & free space headroom (>15–20%), safe NTFS wear-reduction (`LastAccess`, 8.3 names), safe `%TEMP%`/update cache cleanup, and excluding large game folders from Windows Search Indexing (without disabling Search).
-- **A5. Network & Online Latency (Ethernet & Wi-Fi)**: NIC advanced properties adapted to Realtek/Intel (`Energy-Efficient Ethernet`, `Green Ethernet`, `Power Saving Mode`, `Flow Control`, `Interrupt Moderation`), Wi-Fi band/power-saving check, optional clean DNS (Cloudflare/Quad9) — no snake-oil TCP hacks.
+- **A5. Network & Online Latency (Ethernet & Wi-Fi)** *(see [`network/NETWORK.md`](network/NETWORK.md))*: Local PC vs. router Bufferbloat (QoS/SQM) vs. ISP triage, NIC advanced properties adapted to Realtek/Intel (`EEE`, `Green Ethernet`, `Power Saving Mode`, `Flow Control`, `Interrupt Moderation`), Wi-Fi 5/6/6E/7 band & roaming checks, optional clean DNS (Cloudflare/Quad9) — no snake-oil TCP hacks.
 - **A6. Startup, Scheduled Tasks, Privacy & Browsers**: Remove duplicate/bloat startup entries and unnecessary third-party updaters (preserving anti-cheats & audio tools), safe non-breaking telemetry & Windows UI declutter (widgets/ads/background apps), and browser tuning (Brave/Chrome/Edge/Firefox background mode, sleeping tabs, secondary-monitor hardware accel).
-- **A7. Safe Driver, Firmware & Software Updates**: Audit chipset, GPU, NIC, Wi-Fi/BT, audio, and `winget` app versions — always verifying stability reports before recommending upgrades.
-- **A8. System Integrity & Hardware/BIOS Manual Guide**: Read-only OS health checks (`DISM /CheckHealth`, `sfc /verifyonly` when Event Logs show corruption) + plain-language manual hardware/BIOS checklist (XMP/EXPO, ReBAR, fan curves, airflow/dust/AIO check, cables).
+- **A7. Safe Driver, Firmware & Software Updates** *(see [`maintenance/MAINTENANCE.md`](maintenance/MAINTENANCE.md))*: Audit chipset, GPU, NIC, Wi-Fi/BT, audio, and `winget` app versions — wait 1–2 weeks on Day-1 GPU drivers unless required, and follow the Safe-Mode DDU playbook when clean reinstalls are needed.
+- **A8. System Integrity, Routine Hygiene & Hardware/BIOS Manual Guide** *(see [`maintenance/MAINTENANCE.md`](maintenance/MAINTENANCE.md))*: Read-only OS health checks (`DISM /CheckHealth`, `sfc /verifyonly`), Windows Update regression recovery, quarterly 5-minute maintenance routine, and plain-language manual hardware/BIOS checklist (XMP/EXPO, ReBAR, fan curves, airflow/dust/AIO check, cables).
 
-### Group B — Optional Profile-Driven Modules (Offer Only When Relevant)
+### Group B — Optional Profile-Driven Modules (Load On-Demand Only When Relevant)
 - **B1. Peripherals, Input & Hardware RGB Offload**: Mouse (*Enhance Pointer Precision* off, 6/11 speed, 1k–8k Hz polling CPU impact, accidental-click & desktop USB Selective Suspend check), controller profiles, and offloading RGB/fan presets to onboard memory so heavy suites (*iCUE*, *GCC*, *Synapse*, *Armoury Crate*) stay closed.
 - **B2. Audio, DAC, Microphone & DPC Hygiene**: Align sample rate/bit depth (48 kHz / 24-bit), disable unused endpoints, HD Audio **MSI Mode** (replacing legacy IRQ), Equalizer APO / Peace preset hygiene, lightweight alternatives to GPU-heavy AI mic filters during gaming, and DPC latency triage.
-- **B3. Streaming, Recording & OBS Studio** *(see dedicated module [`obs/OBS.md`](obs/OBS.md))*: Full streaming readiness evaluation (platform, Fiber/ADSL upload headroom, NVENC/AMF/QSV/x264 encoder, Twitch/YouTube/Kick/TikTok bitrates, Aitum/SE.Live multistreaming, Twitch VOD Track & multi-track audio, FPS vs. multigaming tuning, 936p/720p/1440p downscaling & visual quality, AI-generated Stream/Record scene collections, and optional RivaTuner/RTSS black-screen fixes).
-- **B4. Per-Game Fluidity & Latency Profiles**: Tailored configs for detected games (competitive FPS like CS2/Valorant/R6 vs. AAA/UE5/open-world like GTA/Arc Raiders — Reflex, frame caps, flip model, graphics tuning), **always saving timestamped `.bak` backups** first.
-- **B5. Advanced / Conditional Latency & Security** *(opt-in only with explicit trade-off warning)*: PCIe **MSI Mode** (GPU/Audio/NIC), **MMCSS** gaming priority, **VBS / Memory Integrity (HVCI)** toggle (explain security vs. FPS trade-off), and **MPO** troubleshooting for mixed-Hz multi-monitor flicker/stutter.
-- **B6. Service & System Repair Module** *(recovery only)*: Detect and safely restore Windows features broken by prior aggressive tweaks (`iphlpsvc` / Firewall Event 2042 / `NcaSvc`, Passkey/WebAuthn, Xbox Gaming Services, Windows Store, Default Apps).
+- **B3. Streaming, Recording & OBS Studio** *(see [`obs/OBS.md`](obs/OBS.md))*: Single-PC vs. Dual-PC orientation, streaming readiness audit, platform bitrates (Twitch/YouTube/Kick/TikTok), NVENC/AMF/QSV/x264, Aitum/SE.Live multistreaming, local recording (`CQP`/editor compatibility/storage path/5-track audio map), Twitch VOD Track, FPS vs. multigaming presets, Advanced OBS settings, AI-generated scene layouts, and optional RTSS black-screen fixes.
+- **B4. Gaming Fluidity, Display Sync & Per-Game Profiles** *(see [`gaming/GAMING.md`](gaming/GAMING.md))*: CPU-bound vs. GPU-bound diagnosis, competitive FPS vs. AAA/UE5 matrix (Reflex/Anti-Lag 2, G-SYNC/FreeSync + V-Sync + cap math, Upscaling vs. Frame Gen), VRAM overflow & shader cache hygiene, Windows 11 Flip Model, anti-cheat rules, and per-game configs (**mandatory `.bak` backups**).
+- **B5. Creator, Audio/DAW, Laptop & Low-End PC Profiles** *(see [`profiles/CREATOR_LAPTOP.md`](profiles/CREATOR_LAPTOP.md))*: Video editing (Studio drivers, NVMe scratch disk, QuickSync/Resolve codec caveats), DAW/ASIO/DPC hygiene, laptop AC/DC tuning + MUX + 80% battery limit + Modern Standby, and honest low-end PC triage.
+- **B6. Advanced / Conditional Latency & Security** *(opt-in only with explicit trade-off warning)*: PCIe **MSI Mode** (GPU/Audio/NIC), **MMCSS** gaming priority, **VBS / Memory Integrity (HVCI)** toggle (explain security & anti-cheat trade-offs), and **MPO** troubleshooting for mixed-Hz multi-monitor flicker/stutter.
+- **B7. Service & System Repair Module** *(recovery only)*: Detect and safely restore Windows features broken by prior aggressive tweaks (`iphlpsvc` / Firewall Event 2042 / `NcaSvc`, Passkey/WebAuthn, Xbox Gaming Services, Windows Store, Default Apps).
 
 ---
 
