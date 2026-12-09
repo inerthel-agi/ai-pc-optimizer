@@ -150,10 +150,23 @@ foreach ($c in $chipset) {
 foreach ($nic in (Get-NetAdapter | Where-Object { $_.Status -eq 'Up' })) {
     Add-Line ("NIC Up: {0} ({1}) | Link={2}" -f $nic.Name, $nic.InterfaceDescription, $nic.LinkSpeed)
     $props = Get-NetAdapterAdvancedProperty -Name $nic.Name |
-        Where-Object { $_.DisplayName -match 'Energy|Green|Power|Interrupt|Flow|EEE|Roaming|Preferred Band' }
+        Where-Object { $_.DisplayName -match 'Energy|Green|Power|Interrupt|Flow|EEE|Roaming|Preferred Band|MIMO' }
     foreach ($p in $props) {
         Add-Line ("  NIC Prop: {0} = {1}" -f $p.DisplayName, $p.DisplayValue)
     }
+}
+# Privacy-safe Wi-Fi radio & signal telemetry (excludes SSID, BSSID/MAC, Profile)
+$wlan = (& netsh wlan show interfaces 2>$null)
+if ($wlan -and ($wlan -match 'State\s*:\s*connected|État\s*:\s*connect')) {
+    $wlanSafe = $wlan | Where-Object {
+        $_ -match '^\s*(State|État|Radio type|Type de radio|Band|Bande|Channel|Canal|Receive rate|Taux de réception|Transmit rate|Taux de transmission|Signal)\s*:'
+    }
+    if ($wlanSafe) {
+        Add-Line "Wi-Fi Radio (privacy-safe, SSID/MAC omitted):"
+        foreach ($wl in $wlanSafe) { Add-Line ("  {0}" -f $wl.Trim()) }
+    }
+    $wifiPwr = (& powercfg /q SCHEME_CURRENT 19cbb8fa-5279-450e-9fac-8a3d5fedd0c1 12bbebe6-58d6-4636-95bb-3217ef867c1a 2>$null) | Select-String 'Current (AC|DC)'
+    foreach ($wp in $wifiPwr) { Add-Line ("  Wi-Fi PowerSaving: {0}" -f $wp.ToString().Trim()) }
 }
 $audio = Get-CimInstance Win32_PnPSignedDriver |
     Where-Object { $_.DeviceClass -eq 'MEDIA' -and $_.DeviceName -notmatch 'Streaming' } |

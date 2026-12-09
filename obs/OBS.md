@@ -40,9 +40,20 @@ Before proposing settings, evaluate whether the PC and connection can stream smo
   - **AMD Radeon (AMF / VCN)**: Strong for **HEVC/AV1** on YouTube (RX 7000/9000). For Twitch H.264, compare AMF quality vs. CPU `x264` if the user has a strong multi-core CPU.
   - **Intel (QuickSync / QSV / Arc)**: Low-overhead hardware encoder (Arc supports **AV1/HEVC**; Intel iGPU can offload encoding cleanly).
   - **CPU (`x264`)**: Fallback only when no good GPU encoder exists (or GPU is saturated) AND the CPU has ample spare cores (12–16+ threads). Warn about CPU load and FPS drops in competitive games.
-- **Upload Headroom Rule**: Never allocate more than **70–75% of stable upload speed** to video + audio combined (e.g., 10 Mbps upload -> max ~6500–7000 kbps total) so online games keep low, stable ping with zero dropped frames.
-  - Recommend enabling **OBS Dynamic Bitrate** (*Settings -> Advanced -> Network -> Dynamically change bitrate to manage congestion*) on unstable / ADSL / cable / Wi-Fi lines.
-  - Warn gently if streaming over Wi-Fi or ADSL (<5 Mbps upload -> prefer **720p30** or **local recording**).
+- **Upload Headroom Rule**:
+  - **Wired Ethernet**: Never allocate more than **70–75% of stable upload speed** to video + audio combined (e.g., 10 Mbps upload -> max ~6500–7000 kbps total) so online games keep low, stable ping with zero dropped frames.
+  - **Wi-Fi (Half-Duplex — Stricter Margin)**: Never allocate more than **50–60% of stable upload speed**, never run **local multistreaming** over Wi-Fi (use a single-upload cloud relay if needed), and follow the **Wi-Fi Streaming Matrix** below.
+
+### Wi-Fi Streaming Diagnostic & Adaptive Matrix
+When the audit (`netsh wlan show interfaces`, `ping -n 30 1.1.1.1`, upload/TwitchTest) shows the user is streaming over **Wi-Fi**, adapt OBS strictly to real radio & signal quality:
+
+| Measured Wi-Fi State | Recommended OBS Preset | Mandatory Safeguards |
+| :--- | :--- | :--- |
+| **5 / 6 GHz (Wi-Fi 6/6E/7)**, Signal **≥85%**, 0% packet loss, ≥20 Mbps upload | `936p60` or `1080p60` @ **4500–6000 kbps** | **Dynamic Bitrate ON** + **Network Optimizations ON** + **TCP Pacing ON** |
+| **5 GHz (Wi-Fi 5/6)**, Signal **70–84%**, 10–20 Mbps upload | `864p60` or **`720p60`** @ **3500–4500 kbps** | Same OBS network safeguards + cap background downloads/cloud sync |
+| **2.4 GHz**, Signal **<70%**, jitter spikes or >0% packet loss | **`720p30`** @ **2500–3000 kbps** (or honestly recommend **Local Recording `CQP`** / Ethernet cable) | Check desktop **motherboard Wi-Fi antennas**; avoid live competitive gaming + streaming simultaneously |
+
+- **Windows Wi-Fi Quick Wins (Reversible)**: Set Power Plan *Wireless Adapter -> Power Saving Mode* = **Maximum Performance (AC)**, NIC *Preferred Band* = **5/6 GHz**, and *Roaming Aggressiveness* = **Lowest / Medium-Low** (eliminates periodic AP-scan micro-disconnects).
 
 ---
 
@@ -167,7 +178,7 @@ Always audit and recommend clean system-level OBS settings:
   - **Automatically remux to mp4**: **Checked** if recording in `.mkv` (leave unchecked if using **Hybrid MP4**).
   - **Replay Buffer Filename Prefix**: `Replay_` (if Replay Buffer is enabled for instant clips).
 - **Stream Delay**: **Disabled** by default (enable e.g. `20 s` only when anti-stream-sniping is needed in competitive matches).
-- **Network**: Enable **Dynamically change bitrate to manage congestion** on unstable/ADSL/Wi-Fi connections; enable **Network optimizations** if packet loss occurs.
+- **Network**: On **Wi-Fi**, ADSL, or unstable connections, enable all three: **Dynamically change bitrate to manage congestion** (*Dynamic Bitrate*), **Enable network optimizations**, and **Enable TCP pacing** (smooths bursty packet spikes that cause Wi-Fi dropped frames).
 
 ---
 
