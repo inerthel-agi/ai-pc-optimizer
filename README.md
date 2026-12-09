@@ -12,7 +12,7 @@ Inspired by the transparency and safety ethos of **Chris Titus Tech (WinUtil)** 
 - **Beginner-friendly**: Asks **one short question at a time** and explains technical terms (*stuttering*, *latency*, *XMP/EXPO*, *P-state*, *BIOS*, *UAC*) in plain language.
 - **Multilingual by default**: The repo specs are in English, **but you can talk to the AI in any language** (English, Français, Deutsch, 中文, Español, 日本語, etc.) — every question, explanation, and generated PowerShell menu automatically mirrors your language.
 - **Safe & reversible**: Generates a custom, **UAC self-elevating Admin PowerShell 5.1 script** (`Optimize-MyPC.ps1`) with **Dry-Run**, **Step-by-Step confirmation**, **Windows System Restore Point**, **timestamped JSON/file backups**, and **1-click Rollback**.
-- **Minimalist repo**: Just 3 text files — no binaries, no closed-source executables, no mystery installers.
+- **Minimalist repo**: Just 4 text files — no binaries, no closed-source executables, no mystery installers.
 
 ---
 
@@ -23,6 +23,7 @@ Inspired by the transparency and safety ethos of **Chris Titus Tech (WinUtil)** 
 | `README.md` | Setup and usage manual (this file). |
 | `AGENTS.md` | Universal AI agent specification (auto-loaded by Codex, Antigravity, Cursor, Gemini CLI, etc.). |
 | `CLAUDE.md` | Entry point that redirects **Claude Code** directly to `AGENTS.md`. |
+| `obs/OBS.md` | Dedicated **OBS Studio Streaming & Recording** module (readiness audit, platforms, bitrates, multistream, VOD audio, FPS vs. multigaming presets, scene layouts, RTSS black-screen fix). |
 
 ---
 
@@ -81,7 +82,7 @@ Phase 1: Profile (1 question/turn)
 The agent adapts strictly to your detected hardware (**AMD Ryzen / X3D**, **Intel Hybrid**, **Desktop vs. Laptop**, **NVIDIA / AMD / Intel Arc**, **Windows 10 / 11 / LTSC**) and picks only what your audit justifies:
 
 - **Core Safe Modules (`A1`–`A8`)**: Deep audit & stealthy process check · Power/CPU/RAM/thermals · GPU/display/overlays/ICC color · SSD/NTFS/TRIM & search indexing hygiene · Ethernet/Wi-Fi & DNS · Startup/tasks/safe telemetry/browsers · Safe driver & `winget` update checks · OS integrity (`DISM`/`sfc` read-only) & manual hardware/BIOS guide.
-- **Optional Profile-Driven Modules (`B1`–`B6`)**: Peripherals/mouse/controller & hardware RGB offload · Audio/DAC/microphone & DPC latency · Streaming/OBS Studio · Per-game configs (with mandatory `.bak` backups) · Advanced opt-in latency/security (MSI Mode, MMCSS, VBS/HVCI, MPO) · Service recovery (fixing broken Firewall/`iphlpsvc`, Passkey, Xbox Gaming Services).
+- **Optional Profile-Driven Modules (`B1`–`B6`)**: Peripherals/mouse/controller & hardware RGB offload · Audio/DAC/microphone & DPC latency · **Streaming/Recording/OBS Studio** ([`obs/OBS.md`](obs/OBS.md): platform & upload readiness, NVENC/AMF/QSV/x264, Twitch/YouTube/Kick bitrates, Aitum/SE.Live multistream, Twitch VOD audio, FPS vs. multigaming tuning, viewer-friendly resolution scaling, AI-generated scene layouts, RTSS black-screen fix) · Per-game configs (with mandatory `.bak` backups) · Advanced opt-in latency/security (MSI Mode, MMCSS, VBS/HVCI, MPO) · Service recovery (fixing broken Firewall/`iphlpsvc`, Passkey, Xbox Gaming Services).
 
 ---
 

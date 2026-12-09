@@ -1,0 +1,128 @@
+# obs/OBS.md — Adaptive OBS Studio Streaming & Recording Module
+
+> Loaded by the agent whenever the user wants to **stream**, **record**, **multistream**, or troubleshoot **OBS Studio** (Module `B3` in `AGENTS.md`).
+> Follow all core rules from `AGENTS.md`: **mirror the user's language**, ask **one short question at a time**, explain technical terms in plain language, **audit first**, and **always back up `%APPDATA%\obs-studio\basic\`** before modifying any OBS profile or scene collection.
+
+---
+
+## 1. Progressive OBS Profiling (1 Question per Turn)
+
+Skip any item already answered in the main session:
+
+1. **Goal**: Live streaming only, local recording only, or streaming + recording at the same time?
+2. **Platform(s) & Multistream**: Primary platform (**Twitch**, **YouTube**, **Kick**, **TikTok Live**, or other) — and do they want to **multistream** to several platforms simultaneously?
+3. **Internet connection & upload**: Connection type (**Fiber**, **ADSL/VDSL**, **Cable**, **4G/5G/Starlink**), **Ethernet vs. Wi-Fi**, and approximate stable **upload speed (Mbps)** (offer a quick speed test if unknown).
+4. **Game profile**: Pure competitive FPS (*CS2, Valorant, R6, Apex*), multigaming / high-motion AAA (*GTA, Arc Raiders, RPGs*), or desktop/creative/Just Chatting?
+5. **Audience & hardware goals**: Do they want maximum visual quality, maximum in-game FPS/low latency, or viewer-friendly playback (for viewers on slower internet / channels without guaranteed transcoding)?
+6. **Optional — Scene layouts & black screen**: Would they like pre-configured **Scene Collections** (Stream and/or Record) generated for OBS, and are they experiencing any **Game Capture black screen** (e.g., with **RivaTuner / RTSS**)?
+
+---
+
+## 2. Streaming Readiness Audit (Read-Only Evaluation)
+
+Before proposing settings, evaluate whether the PC and connection can stream smoothly and give an honest plain-language verdict (*e.g., "Ready for 1080p60 / 1440p60"*, *"Best at 936p60 / 720p60"*, or *"Local recording recommended until upload/hardware improves"*):
+
+- **GPU Hardware Encoder**:
+  - **NVIDIA (NVENC)**: Best default (dedicated chip, minimal FPS hit). RTX 40/50 series support **AV1** (YouTube) and higher-end cards have dual NVENC encoders.
+  - **AMD Radeon (AMF / VCN)**: Strong for **HEVC/AV1** on YouTube (RX 7000/9000). For Twitch H.264, compare AMF quality vs. CPU `x264` if the user has a strong multi-core CPU.
+  - **Intel (QuickSync / QSV / Arc)**: Low-overhead hardware encoder (Arc supports **AV1/HEVC**; Intel iGPU can offload encoding cleanly).
+  - **CPU (`x264`)**: Fallback only when no good GPU encoder exists (or GPU is saturated) AND the CPU has ample spare cores (12–16+ threads). Warn about CPU load and FPS drops in competitive games.
+- **Upload Headroom Rule**: Never allocate more than **70–75% of stable upload speed** to video + audio combined (e.g., 10 Mbps upload -> max ~6500–7000 kbps total) so online games keep low, stable ping with zero dropped frames.
+  - Recommend enabling **OBS Dynamic Bitrate** (*Settings -> Advanced -> Network -> Dynamically change bitrate to manage congestion*) on unstable / ADSL / cable / Wi-Fi lines.
+  - Warn gently if streaming over Wi-Fi or ADSL (<5 Mbps upload -> prefer **720p30** or **local recording**).
+
+---
+
+## 3. Platform Bitrate, Codec & Multistream Matrix
+
+| Platform | Recommended Bitrate | Codec / Rate Control | Notes |
+| :--- | :--- | :--- | :--- |
+| **Twitch** | **4500–6000 kbps** (6000 max standard; up to ~7500–8000 unofficial/Enhanced Broadcasting) | `H.264` · `CBR` · Keyframe `2s` | At 6000 kbps, **936p60** or **864p60** looks cleaner than 1080p60 in fast games and helps viewers without transcoding. |
+| **YouTube Live** | **8000–12000 kbps** (1080p60) · **13000–25000 kbps** (1440p60) | `AV1` / `HEVC` (best) or `H.264` · `CBR` · Keyframe `2s` | Outputting **1440p60** triggers YouTube's superior VP9/AV1 transcoder for much sharper streams. |
+| **Kick** | **6000–8000 kbps** (1080p60) | `H.264` · `CBR` · Keyframe `2s` | Good 1080p60 quality at 8000 kbps on stable Fiber. |
+| **TikTok Live / Vertical** | **4000–6000 kbps** (1080×1920 @ 60fps) | `H.264` · `CBR` · Keyframe `2s` | Pair with vertical canvas plugin. |
+| **Local Recording** | Variable quality (not CBR!) | `CQP` **18–22** (NVENC/AMF) or `CRF` **18–22** (`x264`) | Record in **MKV** or **Hybrid MP4** (crash-safe) with auto-remux to `.mp4`. |
+
+### Multistreaming Recommendations
+- **Local plugins (free, full control — requires enough upload bandwidth for N × bitrate)**:
+  - **Aitum Multistream** (multi-platform RTMP outputs) + **Aitum Vertical** (dedicated 9:16 vertical scenes for TikTok/Shorts/Reels).
+  - **StreamElements SE.Live** (integrated multistream + alerts/activity feed).
+- **Cloud relay (best when upload speed is limited, e.g., ADSL / <15 Mbps upload)**:
+  - Upload **one** stream to a relay service (e.g., **Restream**) which fans out to Twitch/YouTube/Kick without multiplying local upload usage.
+
+---
+
+## 4. Game-Type Adaptive OBS Settings
+
+Adapt encoder and capture checkboxes to the user's actual games:
+
+| Setting | Pure Competitive FPS (*CS2, Valorant, R6, Apex*) | Multigaming / AAA / High-Motion (*GTA, Arc Raiders, RPGs*) |
+| :--- | :--- | :--- |
+| **Priority** | Minimum input latency & max stable FPS | Balanced smoothness & sharp stream image |
+| **OBS Admin Mode** | **ON** (prevents GPU rendering lag) | **ON** |
+| **OBS Preview Window** | **Disable Preview** while live (saves GPU/DWM load) | Optional (disable if GPU >90%) |
+| **Capture Method** | **Game Capture** (lowest latency) | **Game Capture** (Window Capture fallback) |
+| **NVENC Preset** | `P5` (Slow — Good Quality) | `P5` or `P6` (Slower — Better Quality) |
+| **Multipass Mode** | `Single Pass` (lowest overhead) or `Two Passes (Quarter Res)` | `Two Passes (Quarter Resolution)` |
+| **Look-ahead** | **UNCHECKED** (uses extra CUDA cores, adds latency) | **UNCHECKED** for fast games; **CHECKED** only for slow/mixed games with spare GPU |
+| **Psycho Visual Tuning** | **UNCHECKED** on mid-tier/maxed GPUs; **CHECKED** only on high-end GPUs with headroom | **CHECKED** (sharper foliage, shadows & fast camera pans) |
+| **Max B-frames** | `2` | `2` (up to `4` for slow games / AV1) |
+| **In-Game FPS Cap** | Cap slightly below max load so GPU stays **<90–95%** (zero OBS rendering lag) | Cap ~3–5% below Hz or stable target (e.g., 120/144/230 FPS) |
+
+---
+
+## 5. Resolution, Downscaling & Visual Quality
+
+1. **Base (Canvas) Resolution**: Match the user's native monitor resolution (e.g., `2560×1440` or `1920×1080`).
+2. **Output (Scaled) Resolution**:
+   - **Strong PC + Fiber + YouTube**: `2560×1440 @ 60fps` (HEVC/AV1) or `1920×1080 @ 60fps`.
+   - **Twitch (6000 kbps cap) + Fast Games / Viewer-Friendly**: **`1664×936 @ 60fps` (936p60)** or **`1536×864 @ 60fps`** — sweet spot for higher bits-per-pixel clarity AND easier playback for viewers when Twitch transcoding is unavailable.
+   - **Lower-End PC or Limited Upload (<5–6 Mbps)**: **`1280×720 @ 60fps`** (3500–4500 kbps) or **`1280×720 @ 30fps`** (2500–3000 kbps) — always prefer crisp, smooth 720p over pixelated, stuttering 1080p.
+3. **Downscale Filter**: **Lanczos (36 samples)** for sharpest text/UI when scaling down (or **Bicubic** on weaker GPUs).
+4. **Color Settings (Avoid Washed-Out / Crushed Blacks)**:
+   - Color Format: **`NV12`** (8-bit 4:2:0) · Color Space: **`Rec. 709`** · Color Range: **`Limited`** (standard for Twitch/YouTube players).
+   - If the user plays in **HDR**, add OBS **HDR Tone Mapping** (or stream in SDR unless targeting YouTube HDR specifically).
+
+---
+
+## 6. Audio Routing & Twitch VOD Track (Clean Audio / DMCA Safety)
+
+Explain and configure separated audio tracks instead of capturing everything through a single Desktop Audio channel:
+
+1. **Separated Sources**: Use **Application Audio Capture (BETA)** per source (*Game*, *Discord/Voice*, *Music/Spotify*, *Browser/Alerts*) + *Microphone*.
+2. **Twitch VOD Track Setup** (*Settings -> Output -> Streaming*):
+   - Set **Audio Track = `1`** (Live Stream: check **Game + Mic + Discord + Alerts + Music**).
+   - Check **Twitch VOD Track** and set it to **Track `2`** (VOD/Clips: check **Game + Mic + Alerts** [+ Discord if desired], and **UNCHECK Music/Spotify** so copyrighted music plays live without muting or flagging VODs).
+3. **Multi-Track Local Recording** (*Settings -> Output -> Recording*):
+   - Enable Tracks **`1`–`4`** (e.g., Track 1 = Full Mix, Track 2 = Mic only, Track 3 = Game only, Track 4 = Discord/Voice only) for effortless video editing.
+4. **Lightweight Mic Filter Chain**: `Noise Suppression (RNNoise)` (avoid heavy GPU AI like NVIDIA Broadcast while gaming if GPU headroom is tight) -> `Noise Gate / Expander` -> `Compressor` -> `Limiter` (`-1` to `-3 dB` ceiling).
+
+---
+
+## 7. Pre-Configured OBS Scene Layouts (AI-Generated)
+
+When the user wants ready-made scenes, the agent can generate a clean, importable **OBS Scene Collection (`.json`)** (or apply it after backing up `%APPDATA%\obs-studio\basic\scenes\`):
+
+- **Streaming Layout**:
+  1. `01 - Starting Soon` (background/timer + music audio source, mic muted)
+  2. `02 - Just Chatting` (full-screen webcam + chat/alerts overlay + mic + music)
+  3. `03 - In-Game` (Game Capture + webcam frame + alerts + separated Game/Mic/Discord/Music audio)
+  4. `04 - BRB / Intermission` (intermission screen, mic muted)
+  5. `05 - Ending` (outro screen + music)
+- **Recording-Only Layout (Clean / Zero Clutter)**:
+  1. `01 - Clean Gameplay` (Game Capture + separated multi-track audio, no overlays/alerts)
+  2. `02 - Gameplay + Facecam` (optional corner webcam)
+
+---
+
+## 8. Optional Fix — RivaTuner (`RTSS`) & Game Capture Black Screen
+
+If the user has **RivaTuner Statistics Server (RTSS)** / **MSI Afterburner** active and sees a **black screen** in OBS Game Capture:
+
+1. **In OBS Game Capture Properties**: Check **Use anti-cheat compatibility hook** (and run OBS as Administrator).
+2. **In RTSS**:
+   - Either set **Application Detection Level = `None`** for `obs64.exe` and enable **Stealth mode** + **Use Microsoft Detours API hooking** in RTSS global settings,
+   - **OR** close RTSS during streaming/competitive play (keeping MSI Afterburner open if needed for fan curves).
+3. **Conflicting Overlays**: Disable competing hooks (Discord Overlay, Overwolf, NVIDIA Overlay, Steam Overlay) if the black screen persists.
+4. **Laptops (Hybrid GPU / Optimus)**: Set `obs64.exe` and the game to the **same GPU** in Windows *Settings -> System -> Display -> Graphics* (High Performance GPU for Game Capture; Power Saving iGPU only if Display Capture is required).
+5. **Backup & Rollback**: Always copy `%APPDATA%\obs-studio\basic\` to a timestamped `backups\obs-YYYYMMDD-HHMMSS\` folder before editing OBS config/profile/scene files so everything can be restored in one click.
