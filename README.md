@@ -12,7 +12,7 @@ Inspired by the transparency and safety ethos of **Chris Titus Tech (WinUtil)** 
 - **Beginner-friendly**: Asks **one short question at a time** and explains technical terms (*stuttering*, *latency*, *XMP/EXPO*, *P-state*, *BIOS*, *UAC*) in plain language.
 - **Multilingual by default**: The repo specs are in English, **but you can talk to the AI in any language** (English, Français, Deutsch, 中文, Español, 日本語, etc.) — every question, explanation, and generated PowerShell menu automatically mirrors your language.
 - **Safe & reversible**: Generates a custom, **UAC self-elevating Admin PowerShell 5.1 script** (`Optimize-MyPC.ps1`) with **Dry-Run**, **Step-by-Step confirmation**, **Windows System Restore Point**, **timestamped JSON/file backups**, and **1-click Rollback**.
-- **Minimalist & modular repo**: Plain Markdown files only — no binaries, no closed-source executables, no mystery installers. Specialized modules load on demand so the AI stays fast and focused.
+- **Minimalist & modular repo**: Plain Markdown guides + one optional 100% read-only audit script — no binaries, no closed-source executables, no mystery installers. Specialized modules load on demand so the AI stays fast and focused.
 
 ---
 
@@ -23,11 +23,15 @@ Inspired by the transparency and safety ethos of **Chris Titus Tech (WinUtil)** 
 | `README.md` | Setup and usage manual (this file). |
 | `AGENTS.md` | Universal AI agent core brain (auto-loaded by Codex, Antigravity, Cursor, Gemini CLI, etc.). |
 | `CLAUDE.md` | Entry point that redirects **Claude Code** directly to `AGENTS.md`. |
+| `audit/Audit-ReadOnly.ps1` | **100% Read-Only Privacy-Safe Audit Script** (9-axis whole-PC snapshot with automatic username/PC/IP redaction & clipboard copy for Web AI chats). |
 | `obs/OBS.md` | **OBS Studio Streaming & Recording** (Single/Dual-PC, platforms, bitrates, multistream, CQP recording & editor codec compatibility, audio tracks, Advanced OBS settings, scene layouts, RTSS black-screen fix). |
 | `gaming/GAMING.md` | **Gaming Fluidity & Latency** (CPU- vs. GPU-bound diagnosis, FPS vs. AAA/UE5 matrix, G-SYNC/FreeSync + V-Sync + Reflex, Upscaling vs. Frame Gen, VRAM & shader cache, anti-cheat rules). |
 | `network/NETWORK.md` | **Network & Online Latency** (Bufferbloat & router QoS/SQM, Ethernet vs. Wi-Fi 5/6/6E/7, safe NIC & DNS tuning, local vs. ISP lag triage). |
+| `thermals/THERMALS_BIOS.md` | **Thermals, Fan Curves & Safe BIOS Guide** (Idle vs. load triage, CPU/GPU Core vs. Hotspot temps, hysteresis & *FanControl*, EXPO/XMP, ReBAR, Clear CMOS recovery). |
+| `peripherals/PERIPHERALS_AUDIO.md` | **Peripherals, OLED/HDR, RGB Offload & Audio** (1k vs. 4k/8k Hz mouse trap, USB 3.0 vs. 2.4 GHz dongle interference, OLED burn-in & HDR calibration, onboard RGB offload, 48 kHz/24-bit audio & Equalizer APO). |
 | `profiles/CREATOR_LAPTOP.md` | **Non-Gaming & Specialized Profiles** (Video editing, Audio/DAW ASIO & DPC latency, laptop AC/DC/MUX/80% battery health, honest low-end PC triage). |
 | `maintenance/MAINTENANCE.md` | **DDU Recovery & Routine Hygiene** (Safe-Mode DDU clean GPU driver reinstall, Windows Update regression recovery, quarterly 5-minute maintenance). |
+| `LICENSE` / `.gitignore` | MIT License + safeguards preventing local generated scripts/backups from being committed. |
 
 ---
 
@@ -64,7 +68,11 @@ Inspired by the transparency and safety ethos of **Chris Titus Tech (WinUtil)** 
 
 1. Start a new chat and **upload `AGENTS.md`** (or paste its contents).
 2. Send a short message in your language describing what you want to improve.
-3. Copy-paste the **read-only PowerShell command** the AI gives you into Windows Terminal / PowerShell and paste the output back into the chat.
+3. Run the bundled **100% read-only, privacy-redacted audit** (no Admin needed — automatically hides your username, PC name, and IP and copies the result to your clipboard):
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\audit\Audit-ReadOnly.ps1" -CopyToClipboard
+   ```
+   Then press **`Ctrl + V`** into your AI chat (or paste the short PowerShell snippet the AI gives you).
 4. Once you approve the recommended fixes, save the generated script as `Optimize-MyPC.ps1` (UTF-8 with BOM) and run it with **Run with PowerShell** (accept UAC).
 
 ---
@@ -85,8 +93,8 @@ Phase 1: Profile (1 question/turn)
 
 The agent adapts strictly to your detected hardware (**AMD Ryzen / X3D**, **Intel Hybrid**, **Desktop vs. Laptop**, **NVIDIA / AMD / Intel Arc**, **Windows 10 / 11 / LTSC**) and picks only what your audit justifies:
 
-- **Core Safe Modules (`A1`–`A8`)**: Deep audit & physical pitfall checks (iGPU cable, RAM slots, PCIe link) · Power/CPU/RAM/thermals · GPU/display/overlays/ICC color · SSD/NTFS/TRIM & search indexing hygiene · Ethernet/Wi-Fi/Bufferbloat & DNS ([`network/NETWORK.md`](network/NETWORK.md)) · Startup/tasks/safe telemetry/browsers · Safe driver/`winget` updates & DDU playbook ([`maintenance/MAINTENANCE.md`](maintenance/MAINTENANCE.md)) · OS integrity (`DISM`/`sfc`), routine maintenance & manual hardware/BIOS guide.
-- **Optional Profile-Driven Modules (`B1`–`B7`)**: Peripherals/mouse/controller & hardware RGB offload · Audio/DAC/microphone & DPC latency · **Streaming/Recording/OBS Studio** ([`obs/OBS.md`](obs/OBS.md)) · **Gaming Fluidity & Per-Game Profiles** ([`gaming/GAMING.md`](gaming/GAMING.md)) · **Creator, Audio/DAW, Laptop & Low-End Profiles** ([`profiles/CREATOR_LAPTOP.md`](profiles/CREATOR_LAPTOP.md)) · Advanced opt-in latency/security (MSI Mode, MMCSS, VBS/HVCI, MPO) · Service recovery (fixing broken Firewall/`iphlpsvc`, Passkey, Xbox Gaming Services).
+- **Core Safe Modules (`A1`–`A8`)**: Deep privacy-safe audit ([`audit/Audit-ReadOnly.ps1`](audit/Audit-ReadOnly.ps1)) & physical pitfall checks (iGPU cable, RAM slots, PCIe link) · Power/CPU/RAM/thermals & safe BIOS ([`thermals/THERMALS_BIOS.md`](thermals/THERMALS_BIOS.md)) · GPU/display/overlays/ICC color · SSD/NTFS/TRIM & search indexing hygiene · Ethernet/Wi-Fi/Bufferbloat & DNS ([`network/NETWORK.md`](network/NETWORK.md)) · Startup/tasks/safe telemetry/browsers · Safe driver/`winget` updates & DDU playbook ([`maintenance/MAINTENANCE.md`](maintenance/MAINTENANCE.md)) · OS integrity (`DISM`/`sfc`), routine maintenance & Clear CMOS recovery.
+- **Optional Profile-Driven Modules (`B1`–`B7`)**: **Peripherals, OLED/HDR, Hardware RGB Offload & Audio/DAC/DPC** ([`peripherals/PERIPHERALS_AUDIO.md`](peripherals/PERIPHERALS_AUDIO.md)) · **Streaming/Recording/OBS Studio** ([`obs/OBS.md`](obs/OBS.md)) · **Gaming Fluidity & Per-Game Profiles** ([`gaming/GAMING.md`](gaming/GAMING.md)) · **Creator, Audio/DAW, Laptop & Low-End Profiles** ([`profiles/CREATOR_LAPTOP.md`](profiles/CREATOR_LAPTOP.md)) · Advanced opt-in latency/security (MSI Mode, MMCSS, VBS/HVCI, MPO) · Service recovery (fixing broken Firewall/`iphlpsvc`, Passkey, Xbox Gaming Services).
 
 ---
 
@@ -98,6 +106,6 @@ The agent adapts strictly to your detected hardware (**AMD Ryzen / X3D**, **Inte
 
 ---
 
-## Disclaimer
+## License & Disclaimer
 
-This project provides transparent, reversible system guidance and scripts for educational and optimization purposes. Always review the `[1] Dry-Run` preview before applying changes and keep your System Restore Point enabled.
+Licensed under the [MIT License](LICENSE). This project provides transparent, reversible system guidance and scripts for educational and optimization purposes. Always review the `[1] Dry-Run` preview before applying changes and keep your System Restore Point enabled.

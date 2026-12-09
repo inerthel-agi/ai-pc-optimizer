@@ -1,0 +1,11 @@
+# Local generated optimization scripts & backups (never commit personal machine state)
+Optimize-MyPC.ps1
+backups/
+backup-*/
+startup-backup/
+state.json
+audit-report*.txt
+*.bak
+*.log
+*.reg
+*.pow
