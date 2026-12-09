@@ -55,6 +55,19 @@ When the audit (`netsh wlan show interfaces`, `ping -n 30 1.1.1.1`, upload/Twitc
 
 - **Windows Wi-Fi Quick Wins (Reversible)**: Set Power Plan *Wireless Adapter -> Power Saving Mode* = **Maximum Performance (AC)**, NIC *Preferred Band* = **5/6 GHz**, and *Roaming Aggressiveness* = **Lowest / Medium-Low** (eliminates periodic AP-scan micro-disconnects).
 
+### Low-Upload / ADSL / Unstable Connection Survival Mode (Honesty First)
+No Windows tweak can create bandwidth that doesn't exist. When real stable upload is **<5 Mbps** or packet loss exceeds **2%**, classify honestly:
+
+| Stable Upload / Line Quality | Honest Verdict & Exact Setup |
+| :--- | :--- |
+| **3–5 Mbps upload** (low VDSL / decent 4G) | **`720p30` @ 2000–2500 kbps** (dropping `60 -> 30 fps` doubles bits per frame!) + **`128 kbps` audio** + **Dynamic Bitrate + TCP Pacing + Network Optimizations**. No multistreaming. |
+| **1.5–3 Mbps upload** (weak VDSL / unstable 4G) | **`540p30` or `480p30` @ 1000–1600 kbps** + **`96–128 kbps` audio** — workable for *Just Chatting* or slow/turn-based games; avoid online competitive FPS (ping will spike). |
+| **<1.5 Mbps (classic ADSL ~0.8 Mbps)** or **>2% packet loss** | **Live gaming stream impractical.** Recommend honestly: **(1) Local Recording (`CQP 20–22`)** + overnight YouTube/TikTok upload, **(2) 4G/5G Phone USB Tethering** (wired USB is far more stable than Wi-Fi hotspot and often yields 15–50 Mbps upload), or **(3) Wired Ethernet** if the ISP line is fast and only Wi-Fi is poor. |
+
+- **Low-Bitrate Survival Tips**:
+  - **YouTube `AV1` / `HEVC` advantage**: On GPUs supporting AV1 (RTX 40/50, RX 7000/9000, Intel Arc) or HEVC, streaming to **YouTube at 2000–2500 kbps in AV1/HEVC** looks ~35–40% sharper than Twitch `H.264` at the same bitrate.
+  - **Kill competing upload traffic**: Pause OneDrive/Google Drive sync, phone photo backups on Wi-Fi, Discord webcam/screen-share, and Steam/Windows downloads; enable router **QoS/SQM** if Bufferbloat spikes ping.
+
 ---
 
 ## 3. Platform Bitrate, Codec & Multistream Matrix
