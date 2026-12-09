@@ -10,20 +10,30 @@
 Skip any item already answered in the main session:
 
 1. **Goal**: Live streaming only, local recording only, or streaming + recording at the same time?
-2. **Platform(s) & Multistream**: Primary platform (**Twitch**, **YouTube**, **Kick**, **TikTok Live**, or other) — and do they want to **multistream** to several platforms simultaneously?
-3. **Internet connection & upload**: Connection type (**Fiber**, **ADSL/VDSL**, **Cable**, **4G/5G/Starlink**), **Ethernet vs. Wi-Fi**, and approximate stable **upload speed (Mbps)** (offer a quick speed test if unknown).
-4. **Game profile**: Pure competitive FPS (*CS2, Valorant, R6, Apex*), multigaming / high-motion AAA (*GTA, Arc Raiders, RPGs*), or desktop/creative/Just Chatting?
-5. **Audience & hardware goals**: Do they want maximum visual quality, maximum in-game FPS/low latency, or viewer-friendly playback (for viewers on slower internet / channels without guaranteed transcoding)?
-6. **If Recording — Storage path & Video Editor**:
+2. **Setup (Single-PC vs. Dual-PC)**: Are they running games and OBS on **one PC (Single-PC)**, or using a **second dedicated streaming/recording PC (Dual-PC)** via Capture Card (Elgato/AVerMedia) or network (NDI / OBS Teleport)?
+3. **Platform(s) & Multistream**: Primary platform (**Twitch**, **YouTube**, **Kick**, **TikTok Live**, or other) — and do they want to **multistream** to several platforms simultaneously?
+4. **Internet connection & upload**: Connection type (**Fiber**, **ADSL/VDSL**, **Cable**, **4G/5G/Starlink**), **Ethernet vs. Wi-Fi**, and approximate stable **upload speed (Mbps)** (offer a quick speed test if unknown).
+5. **Game profile**: Pure competitive FPS (*CS2, Valorant, R6, Apex*), multigaming / high-motion AAA (*GTA, Arc Raiders, RPGs*), or desktop/creative/Just Chatting?
+6. **Audience & hardware goals**: Do they want maximum visual quality, maximum in-game FPS/low latency, or viewer-friendly playback (for viewers on slower internet / channels without guaranteed transcoding)?
+7. **If Recording — Storage path & Video Editor**:
    - **Where** should recordings be saved? Show their detected drives + free space from Phase 2 and ask for the exact folder path (e.g., `D:\Videos\OBS` or `F:\Recordings`).
    - **Which video editor** (if any) do they use (*DaVinci Resolve Free/Studio*, *Premiere Pro*, *VEGAS Pro*, *CapCut*, *none / direct upload*) so the encoder codec is 100% compatible?
-7. **Optional — Scene layouts & black screen**: Would they like pre-configured **Scene Collections** (Stream and/or Record) generated for OBS, and are they experiencing any **Game Capture black screen** (e.g., with **RivaTuner / RTSS**)?
+8. **Optional — Scene layouts & black screen**: Would they like pre-configured **Scene Collections** (Stream and/or Record) generated for OBS, and are they experiencing any **Game Capture black screen** (e.g., with **RivaTuner / RTSS**, Single-PC only)?
 
 ---
 
-## 2. Streaming Readiness Audit (Read-Only Evaluation)
+## 2. Streaming Readiness Audit & Single-PC vs. Dual-PC Orientation
 
-Before proposing settings, evaluate whether the PC and connection can stream smoothly and give an honest plain-language verdict (*e.g., "Ready for 1080p60 / 1440p60"*, *"Best at 936p60 / 720p60"*, or *"Local recording recommended until upload/hardware improves"*):
+Before proposing settings, evaluate whether the PC and connection can stream smoothly and give an honest plain-language verdict (*e.g., "Ready for 1080p60 / 1440p60"*, *"Best at 936p60 / 720p60"*, or *"Local recording recommended until upload/hardware improves"*).
+
+### Single-PC vs. Dual-PC Decision Matrix
+| Aspect | Single-PC (Game + OBS on same PC) | Dual-PC (Gaming PC -> Dedicated Stream/Record PC) |
+| :--- | :--- | :--- |
+| **Core Priority** | Protect in-game FPS & input latency (keep GPU <90–95%, OBS Admin ON, disable Preview in competitive FPS). | Gaming PC has **zero** OBS load; dedicate Streaming PC to maximum visual quality & reliability. |
+| **Encoder Choice** | Prefer **GPU hardware encoder** (`NVENC` / `AMF` / `QSV`) to keep CPU free for games. | Can push **NVENC `P6`/`P7` + Two Passes (Full Res) + Adaptive Quantization**, or **CPU `x264` (`medium`/`slow`)** if the Stream PC has a strong CPU and weaker GPU. |
+| **Capture Method** | **Game Capture** (watch out for RTSS / anti-cheat hook conflicts). | **Capture Card** (Elgato/AVerMedia) on a dedicated USB 3.0+ controller — avoid cloning a 240 Hz gaming monitor with a 60 Hz capture card (breaks G-SYNC / causes tearing; use high-Hz passthrough or OBS Fullscreen Projector). Or **NDI / OBS Teleport** over **wired Gigabit Ethernet** (never Wi-Fi). |
+| **Audio Routing** | **OBS Application Audio Capture** directly on the same PC. | Hardware mixer (*GoXLR, Rodecaster, audio interface*) or software routing (*Wave Link, VoiceMeeter, HDMI/NDI audio*) while keeping separate tracks for Twitch VOD & editing. |
+| **Recording + Streaming** | Watch VRAM/GPU headroom; prefer single NVENC/AV1 pipeline or dual-NVENC GPU (RTX 40/50 high-end). | Effortless simultaneous stream + high-quality `CQP` local recording on the Stream PC. |
 
 - **GPU Hardware Encoder**:
   - **NVIDIA (NVENC)**: Best default (dedicated chip, minimal FPS hit). RTX 40/50 series support **AV1** (YouTube) and higher-end cards have dual NVENC encoders.
