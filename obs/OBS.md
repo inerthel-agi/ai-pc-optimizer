@@ -14,7 +14,10 @@ Skip any item already answered in the main session:
 3. **Internet connection & upload**: Connection type (**Fiber**, **ADSL/VDSL**, **Cable**, **4G/5G/Starlink**), **Ethernet vs. Wi-Fi**, and approximate stable **upload speed (Mbps)** (offer a quick speed test if unknown).
 4. **Game profile**: Pure competitive FPS (*CS2, Valorant, R6, Apex*), multigaming / high-motion AAA (*GTA, Arc Raiders, RPGs*), or desktop/creative/Just Chatting?
 5. **Audience & hardware goals**: Do they want maximum visual quality, maximum in-game FPS/low latency, or viewer-friendly playback (for viewers on slower internet / channels without guaranteed transcoding)?
-6. **Optional — Scene layouts & black screen**: Would they like pre-configured **Scene Collections** (Stream and/or Record) generated for OBS, and are they experiencing any **Game Capture black screen** (e.g., with **RivaTuner / RTSS**)?
+6. **If Recording — Storage path & Video Editor**:
+   - **Where** should recordings be saved? Show their detected drives + free space from Phase 2 and ask for the exact folder path (e.g., `D:\Videos\OBS` or `F:\Recordings`).
+   - **Which video editor** (if any) do they use (*DaVinci Resolve Free/Studio*, *Premiere Pro*, *VEGAS Pro*, *CapCut*, *none / direct upload*) so the encoder codec is 100% compatible?
+7. **Optional — Scene layouts & black screen**: Would they like pre-configured **Scene Collections** (Stream and/or Record) generated for OBS, and are they experiencing any **Game Capture black screen** (e.g., with **RivaTuner / RTSS**)?
 
 ---
 
@@ -65,7 +68,7 @@ Adapt encoder and capture checkboxes to the user's actual games:
 | **NVENC Preset** | `P5` (Slow — Good Quality) | `P5` or `P6` (Slower — Better Quality) |
 | **Multipass Mode** | `Single Pass` (lowest overhead) or `Two Passes (Quarter Res)` | `Two Passes (Quarter Resolution)` |
 | **Look-ahead** | **UNCHECKED** (uses extra CUDA cores, adds latency) | **UNCHECKED** for fast games; **CHECKED** only for slow/mixed games with spare GPU |
-| **Psycho Visual Tuning** | **UNCHECKED** on mid-tier/maxed GPUs; **CHECKED** only on high-end GPUs with headroom | **CHECKED** (sharper foliage, shadows & fast camera pans) |
+| **Adaptive Quantization** *(formerly Psycho Visual Tuning)* | **UNCHECKED** on mid-tier/maxed GPUs; **CHECKED** only on high-end GPUs with headroom | **CHECKED** (sharper foliage, shadows & fast camera pans) |
 | **Max B-frames** | `2` | `2` (up to `4` for slow games / AV1) |
 | **In-Game FPS Cap** | Cap slightly below max load so GPU stays **<90–95%** (zero OBS rendering lag) | Cap ~3–5% below Hz or stable target (e.g., 120/144/230 FPS) |
 
@@ -85,21 +88,80 @@ Adapt encoder and capture checkboxes to the user's actual games:
 
 ---
 
-## 6. Audio Routing & Twitch VOD Track (Clean Audio / DMCA Safety)
+## 6. Local Recording Guide (Storage, Rate Control, Editor Compatibility & Audio Tracks)
 
-Explain and configure separated audio tracks instead of capturing everything through a single Desktop Audio channel:
+### 6.1 Rate Control & Disk Space (`CQP` vs. `CRF` vs. `CBR` vs. `VBR`)
+Never use **CBR** for local recording (wastes gigabytes on static screens and still looks blocky in fast scenes). Recommend **CQP** (GPU) or **CRF** (CPU):
+
+| Rate Control | Best For | Recommended Value | Approximate Size (1440p60) |
+| :--- | :--- | :--- | :--- |
+| **CQP (`Constant QP`)** *(NVIDIA NVENC / AMD AMF / Intel QSV)* | **Default for local recording** (adapts bitrate automatically to scene complexity) | **`20`** (sweet spot: `18` = ultra-sharp/archival · `20–22` = YouTube/editing balance · `24–26` = low disk space) | ~8–18 GB/h at CQP 20 (~20–40 GB/h at CQP 16–18) |
+| **CRF** (`x264` CPU) | Fallback when no suitable GPU encoder exists | **`18–22`** (`veryfast` / `faster`) | Similar to CQP |
+| **VBR** | Only when a strict max file-size cap is needed | Target + Max bitrate (e.g., 25–40 Mbps) | Predictable ceiling |
+| **CBR** | **Live streaming only** (not recommended for local recording) | Platform cap | Constant |
+
+- **Recording Format (Crash Safety)**: Use **Hybrid MP4** (OBS 30.2+, crash-safe AND opens directly in editors) **OR** **Matroska Video (`.mkv`)** + *Automatically remux to MP4*. Never record directly to standard `.mp4` (a crash corrupts the entire file).
+- **Exact Storage Location**: Always present the user's detected drives and free space, recommend a **secondary SSD/NVMe** (or drive with >100–200 GB free, separate from OS if possible), and ask for the **exact recording folder path** before configuring OBS.
+
+### 6.2 GPU vs. CPU Encoder & Video Editor Compatibility
+Before choosing **H.264**, **HEVC (H.265)**, or **AV1** (NVIDIA NVENC / AMD AMF / Intel QSV), check the user's editing software:
+
+| Codec / Encoder | Quality & Size | Video Editor Compatibility Warning |
+| :--- | :--- | :--- |
+| **H.264** (`NVENC H.264`, `AMD HW H.264`, `QSV H.264`) | Good quality, larger files | **100% universal** — works smoothly in **DaVinci Resolve (Free & Studio)**, **Premiere Pro**, **VEGAS Pro**, **CapCut**, and all players. **Safest default when unsure.** |
+| **HEVC / H.265** (`NVENC HEVC`, `AMD HW H.265`) | ~25–35% smaller files at same quality | Requires modern editor & Windows HEVC support. **DaVinci Resolve Free** on Windows has limited/no 10-bit HEVC hardware decode, and older VEGAS/Premiere versions can lag when scrubbing. |
+| **AV1** (`NVENC AV1` RTX 40/50, `AMD HW AV1` RX 7000/9000, `Intel Arc AV1`) | Best quality-per-GB | Requires recent editors (**DaVinci Resolve 18.5+**, **Premiere Pro 24.2+**, **VEGAS Pro 21+**) and hardware AV1 decode; incompatible with older tools/devices. |
+| **CPU `x264`** | High compatibility, high CPU load | Fallback only if GPU encoder is unavailable/incompatible and CPU has ample spare cores. |
+
+### 6.3 Reference NVENC Recording Preset (Balanced High Quality)
+- **Rate Control**: `Constant QP` -> **`20`**
+- **Keyframe Interval**: `0 s` (auto) — or **`2 s`** for faster timeline scrubbing in video editors
+- **Preset**: `P5: Slow (Good Quality)` · **Tuning**: `High Quality`
+- **Multipass Mode**: `Two Passes (Quarter Resolution)` · **Profile**: `high` (H.264) / `main` (HEVC/AV1)
+- **Look-ahead**: `Unchecked` · **Adaptive Quantization**: `Checked` · **B-Frames**: `2`
+
+---
+
+## 7. Audio Routing, Twitch VOD Track & Recording Track Map
+
+Explain and configure separated audio tracks instead of dumping everything into a single Desktop Audio channel:
 
 1. **Separated Sources**: Use **Application Audio Capture (BETA)** per source (*Game*, *Discord/Voice*, *Music/Spotify*, *Browser/Alerts*) + *Microphone*.
 2. **Twitch VOD Track Setup** (*Settings -> Output -> Streaming*):
    - Set **Audio Track = `1`** (Live Stream: check **Game + Mic + Discord + Alerts + Music**).
    - Check **Twitch VOD Track** and set it to **Track `2`** (VOD/Clips: check **Game + Mic + Alerts** [+ Discord if desired], and **UNCHECK Music/Spotify** so copyrighted music plays live without muting or flagging VODs).
-3. **Multi-Track Local Recording** (*Settings -> Output -> Recording*):
-   - Enable Tracks **`1`–`4`** (e.g., Track 1 = Full Mix, Track 2 = Mic only, Track 3 = Game only, Track 4 = Discord/Voice only) for effortless video editing.
+3. **Standard Recording Audio Track Map** (*Settings -> Output -> Recording* — check Tracks **`1`–`5`** as needed, `160–320 kbps` AAC):
+   - **Track 1 — Full Mix** (*Game + Mic + Discord + Music*): lets you preview the video normally in VLC/Windows Media Player.
+   - **Track 2 — Microphone only**: clean voice EQ, volume boost, or muting in edits.
+   - **Track 3 — Game Audio only**: adjust game volume independently.
+   - **Track 4 — Discord / Voice Chat only**: easily mute/lower teammates while editing.
+   - **Track 5 *(optional)* — Music / Browser / Alerts only**: keep or remove cleanly in post-production.
 4. **Lightweight Mic Filter Chain**: `Noise Suppression (RNNoise)` (avoid heavy GPU AI like NVIDIA Broadcast while gaming if GPU headroom is tight) -> `Noise Gate / Expander` -> `Compressor` -> `Limiter` (`-1` to `-3 dB` ceiling).
 
 ---
 
-## 7. Pre-Configured OBS Scene Layouts (AI-Generated)
+## 8. OBS External & Advanced Settings (`Settings -> Advanced`)
+
+Always audit and recommend clean system-level OBS settings:
+
+- **General**:
+  - **Process Priority**: **`Above Normal`** (prevents OBS frame drops when games push CPU usage high).
+  - **Show active outputs warning on exit**: **Checked** (prevents accidentally closing OBS mid-stream or mid-recording).
+- **Video**:
+  - **Renderer**: `Direct3D 11`
+  - **Color Format**: `NV12 (8-bit, 4:2:0, 2 planes)` · **Color Space**: `Rec. 709` · **Color Range**: `Limited`
+  - **HDR Calibration** *(only if playing in HDR)*: `SDR White Level = 300 nits`, `HDR Nominal Peak Level = 1000 nits`.
+- **Recording**:
+  - **Filename Formatting**: `%CCYY-%MM-%DD_%hh-%mm-%ss` (clean chronological sorting).
+  - **Overwrite if file exists**: **Unchecked** recommended (safer — avoids accidental clip loss).
+  - **Automatically remux to mp4**: **Checked** if recording in `.mkv` (leave unchecked if using **Hybrid MP4**).
+  - **Replay Buffer Filename Prefix**: `Replay_` (if Replay Buffer is enabled for instant clips).
+- **Stream Delay**: **Disabled** by default (enable e.g. `20 s` only when anti-stream-sniping is needed in competitive matches).
+- **Network**: Enable **Dynamically change bitrate to manage congestion** on unstable/ADSL/Wi-Fi connections; enable **Network optimizations** if packet loss occurs.
+
+---
+
+## 9. Pre-Configured OBS Scene Layouts (AI-Generated)
 
 When the user wants ready-made scenes, the agent can generate a clean, importable **OBS Scene Collection (`.json`)** (or apply it after backing up `%APPDATA%\obs-studio\basic\scenes\`):
 
@@ -110,12 +172,12 @@ When the user wants ready-made scenes, the agent can generate a clean, importabl
   4. `04 - BRB / Intermission` (intermission screen, mic muted)
   5. `05 - Ending` (outro screen + music)
 - **Recording-Only Layout (Clean / Zero Clutter)**:
-  1. `01 - Clean Gameplay` (Game Capture + separated multi-track audio, no overlays/alerts)
+  1. `01 - Clean Gameplay` (Game Capture + separated multi-track audio `1–5`, no overlays/alerts)
   2. `02 - Gameplay + Facecam` (optional corner webcam)
 
 ---
 
-## 8. Optional Fix — RivaTuner (`RTSS`) & Game Capture Black Screen
+## 10. Optional Fix — RivaTuner (`RTSS`) & Game Capture Black Screen
 
 If the user has **RivaTuner Statistics Server (RTSS)** / **MSI Afterburner** active and sees a **black screen** in OBS Game Capture:
 
