@@ -1,11 +1,13 @@
 # Local generated optimization scripts & backups (never commit personal machine state)
 Optimize-MyPC.ps1
+optimize-my-mac.sh
 backups/
 backup-*/
 startup-backup/
 state.json
 audit-report*.txt
 *.bak
+*.plist.bak
 *.log
 *.reg
 *.pow

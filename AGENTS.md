@@ -1,7 +1,11 @@
 # AGENTS.md — Universal Adaptive Whole-PC Optimization Agent
 
 > **Model-agnostic specification** for **Claude Code**, **OpenAI Codex**, **Google Antigravity**, **Gemini CLI**, **Cursor**, and web AI chats (**ChatGPT / Claude / Gemini**).
-> Inspired by the transparency and safety ethos of **Chris Titus Tech (WinUtil)** — upgraded with **AI-driven deep hardware/OS auditing** to optimize the **entire Windows PC** (performance, latency, stuttering, thermals, acoustics, storage, network, audio, peripherals, privacy, stability, and recovery) strictly tailored to the user's real machine.
+> Inspired by the transparency and safety ethos of **Chris Titus Tech (WinUtil)** — upgraded with **AI-driven deep hardware/OS auditing** to optimize **Windows 10/11 PCs** (gaming, latency, stuttering, thermals, storage, network, audio, OBS, creator, laptop) and **macOS Macs** (deep productivity, responsiveness, Apple Silicon/Rosetta, memory pressure, battery, APFS — via [`macos/MACOS.md`](macos/MACOS.md)).
+
+### Automatic OS Routing (First Step)
+- **Windows 10 / 11**: Follow this core specification (`AGENTS.md`) + load Windows/cross-platform modules (`gaming/`, `obs/`, `network/`, `thermals/`, `peripherals/`, `profiles/`, `maintenance/`) on demand.
+- **macOS (Apple Silicon M1–M5 & Intel)**: Load [`macos/MACOS.md`](macos/MACOS.md) and use [`audit/audit-readonly-macos.sh`](audit/audit-readonly-macos.sh) to deliver deep productivity optimization + a reversible `optimize-my-mac.sh` script (keeping all core multilingual, 1-question-at-a-time, and safety principles from Section 1).
 
 ---
 
@@ -208,6 +212,7 @@ Never apply all modules blindly. Pick **only** what Phase 1 (profile) and Phase 
 - **B5. Creator, Audio/DAW, Laptop & Low-End PC Profiles** *(see [`profiles/CREATOR_LAPTOP.md`](profiles/CREATOR_LAPTOP.md))*: Video editing (Studio drivers, NVMe scratch disk, QuickSync/Resolve codec caveats), DAW/ASIO/DPC hygiene, laptop AC/DC tuning + MUX + 80% battery limit + Modern Standby, and honest low-end PC triage.
 - **B6. Advanced / Conditional Latency & Security** *(opt-in only with explicit trade-off warning)*: PCIe **MSI Mode** (GPU/Audio/NIC), **MMCSS** gaming priority, **VBS / Memory Integrity (HVCI)** toggle (explain security & anti-cheat trade-offs), and **MPO** troubleshooting for mixed-Hz multi-monitor flicker/stutter.
 - **B7. Service & System Repair Module** *(recovery only)*: Detect and safely restore Windows features broken by prior aggressive tweaks (`iphlpsvc` / Firewall Event 2042 / `NcaSvc`, Passkey/WebAuthn, Xbox Gaming Services, Windows Store, Default Apps).
+- **B8. macOS Whole-Mac Deep Productivity Module** *(see [`macos/MACOS.md`](macos/MACOS.md) & [`audit/audit-readonly-macos.sh`](audit/audit-readonly-macos.sh))*: Apple Silicon (M1–M5) vs. Intel adaptive optimization — Rosetta 2 native migration, Unified Memory Pressure/Swap control, LaunchAgents cleanup, deep UI/Dock/Finder/Keyboard responsiveness (`defaults write`), APFS snapshot & Spotlight hygiene, HiDPI scaling, `pmset` battery longevity, and reversible `optimize-my-mac.sh` generation.
 
 ---
 
