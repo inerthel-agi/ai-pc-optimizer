@@ -1,5 +1,7 @@
 # Optimize My PC — Universal AI-Adaptive Windows & macOS Optimizer
 
+> The [license](LICENSE) prohibits using Claude, including Claude Code, on this repository’s content. References to Claude describe compatibility only.
+
 A lightweight, **model-agnostic AI agent playbook** that turns **Claude Code**, **OpenAI Codex**, **Google Antigravity**, **Gemini CLI**, **Cursor**, or web AI chats (**ChatGPT / Claude / Gemini**) into a safe, beginner-friendly **whole-machine optimization coach** for **Windows 10 & 11** and **macOS (Apple Silicon & Intel)**.
 
 Inspired by the transparency and safety ethos of **Chris Titus Tech (WinUtil)** — upgraded with **AI-driven deep hardware & OS auditing** so every recommendation and generated script is tailored to **your exact machine**, never a blind tweak pack.
@@ -33,7 +35,7 @@ Inspired by the transparency and safety ethos of **Chris Titus Tech (WinUtil)** 
 | `peripherals/PERIPHERALS_AUDIO.md` | **Peripherals, OLED/HDR, RGB Offload & Audio** (1k vs. 4k/8k Hz mouse trap, USB 3.0 vs. 2.4 GHz dongle interference, OLED burn-in & HDR calibration, onboard RGB offload, 48 kHz/24-bit audio & Equalizer APO). |
 | `profiles/CREATOR_LAPTOP.md` | **Non-Gaming & Specialized Profiles** (Video editing, Audio/DAW ASIO & DPC latency, laptop AC/DC/MUX/80% battery health, honest low-end PC triage). |
 | `maintenance/MAINTENANCE.md` | **DDU Recovery & Routine Hygiene** (Safe-Mode DDU clean GPU driver reinstall, Windows Update regression recovery, quarterly 5-minute maintenance). |
-| `LICENSE` / `.gitignore` / `.gitattributes` | MIT License + safeguards preventing local generated scripts/backups from being committed and enforcing LF line endings for macOS `.sh` scripts. |
+| `LICENSE` / `.gitignore` / `.gitattributes` | MIT terms with the No Claude condition + safeguards preventing local generated scripts/backups from being committed and enforcing LF line endings for macOS `.sh` scripts. |
 
 ---
 
@@ -115,4 +117,4 @@ The agent adapts strictly to your detected hardware (**AMD Ryzen / X3D**, **Inte
 
 ## License & Disclaimer
 
-Licensed under the [MIT License](LICENSE). This project provides transparent, reversible system guidance and scripts for educational and optimization purposes. Always review the `[1] Dry-Run` preview before applying changes and keep your System Restore Point enabled.
+Licensed under the [MIT terms with the No Claude condition](LICENSE). This project provides transparent, reversible system guidance and scripts for educational and optimization purposes. Always review the `[1] Dry-Run` preview before applying changes and keep your System Restore Point enabled.
